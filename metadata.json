@@ -1,0 +1,10 @@
+{
+  "name": "RoadEye AI",
+  "description": "Smart Road Mapping & Repair Intelligence for Bangladesh — Real-time Pavement Condition Index, AI distress detection, GIS mapping, and RHD repair budget forecasting.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
