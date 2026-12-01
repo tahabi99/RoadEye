@@ -17,6 +17,17 @@ interface MapViewProps {
   onUpdateStatus?: (incidentId: string, newStatus: RoadIncident['status']) => void;
 }
 
+// Leaflet tooltips/divIcons take raw HTML strings. Incident fields can come
+// from user input (the Report Hazard form), so escape them before interpolating.
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // Bounding box for Bangladesh strictly: Lat ~20.4 to 26.8, Lng ~87.9 to 92.9
 const BANGLADESH_BOUNDS = L.latLngBounds([20.4, 87.9], [26.8, 92.9]);
 
@@ -291,7 +302,7 @@ export const MapView: React.FC<MapViewProps> = ({
               font-size: 10px;
               font-weight: 700;
               color: ${markerColor};
-            ">${item.pci}</span>
+            ">${escapeHtml(item.pci)}</span>
           </div>
         `,
         iconSize: [32, 32],
@@ -302,9 +313,9 @@ export const MapView: React.FC<MapViewProps> = ({
 
       marker.bindTooltip(`
         <div style="font-family: sans-serif; font-size: 12px; line-height: 1.4;">
-          <strong style="color: #f8fafc;">${item.roadName}</strong><br/>
-          <span style="color: #94a3b8;">${item.district} (${item.division}) · PCI: ${item.pci}/100</span><br/>
-          <span style="color: ${markerColor}; font-weight: 600;">${item.conditionRating} (${item.status})</span>
+          <strong style="color: #f8fafc;">${escapeHtml(item.roadName)}</strong><br/>
+          <span style="color: #94a3b8;">${escapeHtml(item.district)} (${escapeHtml(item.division)}) · PCI: ${escapeHtml(item.pci)}/100</span><br/>
+          <span style="color: ${markerColor}; font-weight: 600;">${escapeHtml(item.conditionRating)} (${escapeHtml(item.status)})</span>
         </div>
       `, {
         direction: 'top',

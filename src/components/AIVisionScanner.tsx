@@ -28,6 +28,10 @@ export const AIVisionScanner: React.FC<AIVisionScannerProps> = ({
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
+  // Server reports where the result came from; anything other than a Gemini
+  // model is a canned placeholder and must not be presented as a real diagnosis.
+  const [analysisSource, setAnalysisSource] = useState<string | null>(null);
+  const isFallbackResult = !!analysisSource && !analysisSource.startsWith('gemini');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [inspectionMode, setInspectionMode] = useState<'distress_telemetry' | 'cross_section'>('distress_telemetry');
 
@@ -92,6 +96,7 @@ export const AIVisionScanner: React.FC<AIVisionScannerProps> = ({
       const resData = await response.json();
       if (resData.success && resData.data) {
         setAnalysisResult(resData.data);
+        setAnalysisSource(resData.source || null);
       } else {
         throw new Error('Analysis failed to return structured data');
       }
@@ -439,11 +444,19 @@ export const AIVisionScanner: React.FC<AIVisionScannerProps> = ({
             </div>
           ) : analysisResult ? (
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+              {isFallbackResult && (
+                <div className="p-3 bg-amber-500/10 border border-amber-500/40 rounded-lg text-xs text-amber-200">
+                  <span className="font-bold uppercase font-mono">Demo result — not an AI analysis.</span>{' '}
+                  The Gemini AI engine is unavailable (no API key configured or the request failed), so this is a
+                  pre-written sample based only on keywords in your notes. The photo was not analysed. Do not use it
+                  for repair decisions.
+                </div>
+              )}
               {/* Header result */}
               <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
                 <div>
                   <span className="text-[11px] font-mono text-emerald-400 font-bold uppercase">
-                    CONFIDENCE: {analysisResult.confidenceScore || 95}% · {analysisResult.urgencyTier || 'P1 - Critical'}
+                    {isFallbackResult ? 'DEMO SAMPLE' : `CONFIDENCE: ${analysisResult.confidenceScore ?? '—'}%`} · {analysisResult.urgencyTier || 'P1 - Critical'}
                   </span>
                   <h3 className="text-lg font-bold text-white mt-1">
                     {analysisResult.distressTitle || 'Pavement Distress Detected'}
