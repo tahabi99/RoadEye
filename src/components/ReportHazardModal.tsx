@@ -19,14 +19,19 @@ interface ReportHazardModalProps {
   initialCoords?: [number, number];
 }
 
-export const ReportHazardModal: React.FC<ReportHazardModalProps> = ({
-  isOpen,
+// The open/closed check lives in this wrapper so the form component below
+// always calls the same hooks on every render (Rules of Hooks). Returning
+// early before the hooks crashed the app when the modal was closed.
+export const ReportHazardModal: React.FC<ReportHazardModalProps> = (props) => {
+  if (!props.isOpen) return null;
+  return <ReportHazardForm {...props} />;
+};
+
+const ReportHazardForm: React.FC<ReportHazardModalProps> = ({
   onClose,
   onSubmitIncident,
   initialCoords,
 }) => {
-  if (!isOpen) return null;
-
   const [roadName, setRoadName] = useState<string>('');
   const [roadNameBn, setRoadNameBn] = useState<string>('');
   const [division, setDivision] = useState<RoadIncident['division']>('Dhaka');
